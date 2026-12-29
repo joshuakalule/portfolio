@@ -1,0 +1,21 @@
+# Fails when index.html was not rebuilt after editing the project cards.
+# Fix a failure by running `python3 scripts/build_work.py` and committing index.html.
+name: Check work cards
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check index.html matches work.json
+        run: python3 scripts/build_work.py --check
