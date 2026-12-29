@@ -11,6 +11,17 @@ document.addEventListener('DOMContentLoaded', () => {
     anchorPlacement: 'top-bottom',
   });
 
+  // On phones the menu is a dropdown: close it once a link is tapped,
+  // otherwise it stays open and covers the section it scrolled to.
+  const navMenu = document.getElementById('navbarNav');
+  navMenu.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      if (navMenu.classList.contains('show')) {
+        bootstrap.Collapse.getOrCreateInstance(navMenu, { toggle: false }).hide();
+      }
+    });
+  });
+
   const toastTrigger = document.getElementById('liveToastBtn');
   const toastLiveExample = document.getElementById('liveToast');
   if (toastTrigger) {

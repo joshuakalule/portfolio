@@ -29,7 +29,47 @@ INDENT = " " * 14
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 
 
+def image_size(path):
+    """Return (width, height) of a WebP, PNG or JPEG file, read from its header.
+
+    The card images get width and height attributes so the browser reserves
+    their space before they load. Without them the page grows while a menu
+    link scrolls, and the scroll stops short of its section.
+    """
+    data = path.read_bytes()
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        chunk = data[12:16]
+        if chunk == b"VP8 ":
+            w, h = int.from_bytes(data[26:28], "little"), int.from_bytes(data[28:30], "little")
+            return w & 0x3FFF, h & 0x3FFF
+        if chunk == b"VP8L":
+            bits = int.from_bytes(data[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+        if chunk == b"VP8X":
+            return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    sys.exit(f"Can't read the size of {path}: use a WebP, PNG or JPEG image")
+
+
 def render_card(template, item, category, index):
+    photo = ROOT / item["cover-photo"]
+    if not photo.is_file():
+        sys.exit(f"Card '{item['title']}' uses a missing image: {item['cover-photo']}")
+    width, height = image_size(photo)
     values = {
         "category": category,
         "hidden_class": "" if category == DEFAULT_CATEGORY else " d-none",
@@ -38,6 +78,8 @@ def render_card(template, item, category, index):
         "title": item["title"],
         "cover_photo": item["cover-photo"],
         "cover_photo_alt": item["cover-photo-alt"],
+        "cover_width": str(width),
+        "cover_height": str(height),
         "body": item["body"],
         "read_more_link": item["read-more-link"],
         "roles": item["roles"],
