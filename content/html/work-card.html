@@ -1,4 +1,5 @@
-<!-- Card template used by scripts/build_work.py. {{name}} placeholders are filled from content/json/work.json. -->
+<!-- Card template used by scripts/build_work.py. {{name}} placeholders are filled from content/json/work.json.
+     An IF read_more_link block is left out when the card's read-more-link is "#" or empty. -->
 <div class="col-md-6 work-item{{hidden_class}}" data-category="{{category}}" data-aos="fade-up"{{aos_delay}}>
   <div class="card-custom rounded-3 bg-base shadow-effect">
     <div class="card-custom-image rounded-3">
@@ -8,9 +9,11 @@
       <h4>{{title}}</h4>
       <p class="body">
         <span class="body-content">{{body}}</span>
+        <!-- IF read_more_link -->
         <span>
           <a target="_blank" href="{{read_more_link}}" class="link-custom read-more-link">Read More</a>
         </span>
+        <!-- END IF -->
       </p>
       <p class="role">
         <span class="role-head">Roles:</span>

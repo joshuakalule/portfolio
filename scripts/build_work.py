@@ -27,6 +27,8 @@ END = "<!-- END WORK CARDS -->"
 INDENT = " " * 14
 
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
+# A block that is kept only when the card has a real read-more link.
+READ_MORE_BLOCK = re.compile(r"[ \t]*<!-- IF read_more_link -->\n(.*?)[ \t]*<!-- END IF -->\n", re.S)
 
 
 def image_size(path):
@@ -93,6 +95,8 @@ def render_card(template, item, category, index):
         value = values[key]
         return value if key in raw else html.escape(value, quote=True)
 
+    has_link = item["read-more-link"].strip() not in ("", "#")
+    template = READ_MORE_BLOCK.sub(lambda m: m.group(1) if has_link else "", template)
     return PLACEHOLDER.sub(fill, template)
 
 
@@ -100,7 +104,7 @@ def build_cards():
     data = json.loads(WORK_JSON.read_text(encoding="utf-8"))
     template_path = ROOT / data["template"]["path"]
     template = template_path.read_text(encoding="utf-8")
-    template = re.sub(r"^\s*<!--.*?-->\s*", "", template, flags=re.S).strip()
+    template = re.sub(r"^\s*<!--.*?-->\s*", "", template, flags=re.S).strip() + "\n"
 
     if DEFAULT_CATEGORY not in data["data"]:
         sys.exit(f"work.json has no '{DEFAULT_CATEGORY}' category")
