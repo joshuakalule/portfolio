@@ -69,12 +69,26 @@ document.addEventListener('DOMContentLoaded', () => {
    * @param {string} dataToFetch - The category of work data to fetch. If an empty string is provided, all categories are fetched.
    * @returns {Promise<void>} - A promise that resolves when the work items have been populated.
    */
+  // Fetch work.json and the card template once, then reuse them for every filter change.
+  let workSource = null;
+  function loadWorkSource() {
+    if (!workSource) {
+      workSource = fetch('./content/json/work.json')
+        .then(response => response.json())
+        .then(json => fetch(json.template.path)
+          .then(response => response.text())
+          .then(template => ({ json, template })))
+        .catch(error => {
+          workSource = null; // allow a retry on the next filter click
+          throw error;
+        });
+    }
+    return workSource;
+  }
+
   async function populateWorks(dataToFetch) {
     try {
-      const response = await fetch('./content/json/work.json');
-      const json = await response.json();
-      const templateResponse = await fetch(json.template.path);
-      const template = await templateResponse.text();
+      const { json, template } = await loadWorkSource();
       const map = json.template.map;
       const data = json.data;
       const container = document.getElementById('work-container');
@@ -89,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         works = data[dataToFetch];
       }
 
+      let cardsHTML = '';
       works.forEach((item, index) => {
         const tempElement = document.createElement('div');
         tempElement.innerHTML = template;
@@ -102,8 +117,9 @@ document.addEventListener('DOMContentLoaded', () => {
         tempElement.querySelector(map['read-more-link']).href = item['read-more-link'];
         tempElement.querySelector(map.roles).textContent = item.roles;
 
-        container.innerHTML += tempElement.innerHTML;
+        cardsHTML += tempElement.innerHTML;
       });
+      container.innerHTML = cardsHTML;
     } catch (error) {
       console.error('Error fetching work data:', error);
     }
