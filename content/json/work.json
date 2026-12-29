@@ -5,6 +5,14 @@
   "data": {
     "data-management": [
       {
+        "title": "Self Care, Family Planning and CHEWs Projects",
+        "cover-photo": "./assets/images/self-care-data-review.webp",
+        "cover-photo-alt": "Team reviewing facility data with health workers at a health centre",
+        "body": "Data management and monitoring support for the Self Care, Family Planning and Community Health Extension Workers (CHEWs) projects, run by Makerere University School of Public Health and the Ministry of Health. The work covers modelling the monitoring and evaluation framework, following up on progress, and maintaining dashboards and reports that help health facilities use their own data.",
+        "read-more-link": "#",
+        "roles": "Data Officer, Monitoring and Evaluation, Dashboard Development, Reporting"
+      },
+      {
         "title": "Health Facility Optimization using AccessMod and QGIS",
         "cover-photo": "./assets/images/geospatial-bunyoro.webp",
         "cover-photo-alt": "QGIS map showing health facilities in Bunyoro region",
@@ -48,9 +56,9 @@
         "title": "EmONC Data Dashboard",
         "cover-photo": "./assets/images/emonc_dashboard.webp",
         "cover-photo-alt": "Dashboard showing facilities in Kampala Metropolitan Region with a selected facility.",
-        "body": "The EmONC Assessment Uganda 2023 gathered extensive data that required effective dissemination. Tableau was utilized to create an interactive dashboard, facilitating access to key parameters and supporting policy review and adjustments by the Ministry of Health and associated facilities.",
+        "body": "The EmONC Assessment Uganda 2023 gathered extensive data that required effective dissemination. Tableau was utilized to create an interactive dashboard, facilitating access to key parameters and supporting policy review and adjustments by the Ministry of Health and associated facilities. In November 2024, regional coordinators, clinicians and health information officers were trained to use the dashboard, with pre- and post-tests to measure what they learned.",
         "read-more-link": "#",
-        "roles": "Data Visualization, Dashboard Development, Data integration"
+        "roles": "Data Visualization, Dashboard Development, Data integration, User Training"
       },
       {
         "title": "EmONC Assessment Uganda",
