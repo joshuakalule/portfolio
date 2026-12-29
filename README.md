@@ -18,6 +18,17 @@ Welcome to my personal portfolio website. This site showcases my projects, skill
 - Pexels
 - Pixabay
 
+## Updating the projects
+
+The project cards in the Work section are written into `index.html` from `content/json/work.json`.
+After editing `work.json` or `content/html/work-card.html`, run:
+
+```
+python3 scripts/build_work.py
+```
+
+then commit `index.html` together with your change. `python3 scripts/build_work.py --check` reports whether `index.html` is out of date.
+
 ## License
 
 This project is licensed under the MIT License.

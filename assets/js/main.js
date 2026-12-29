@@ -61,79 +61,35 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /**
-   * Asynchronously populates the work items on the page.
+   * Shows the project cards of one category and hides the rest.
    *
-   * Fetches work data from a JSON file and a template, then dynamically creates
-   * and inserts HTML elements into the DOM based on the fetched data.
+   * The cards are already in index.html (written by scripts/build_work.py),
+   * so filtering only toggles Bootstrap's d-none class.
    *
-   * @param {string} dataToFetch - The category of work data to fetch. If an empty string is provided, all categories are fetched.
-   * @returns {Promise<void>} - A promise that resolves when the work items have been populated.
+   * @param {string} filterValue - A category from work.json, or "all".
    */
-  // Fetch work.json and the card template once, then reuse them for every filter change.
-  let workSource = null;
-  function loadWorkSource() {
-    if (!workSource) {
-      workSource = fetch('./content/json/work.json')
-        .then(response => response.json())
-        .then(json => fetch(json.template.path)
-          .then(response => response.text())
-          .then(template => ({ json, template })))
-        .catch(error => {
-          workSource = null; // allow a retry on the next filter click
-          throw error;
-        });
-    }
-    return workSource;
+  function showWorks(filterValue) {
+    document.querySelectorAll('#work-container .work-item').forEach(card => {
+      const visible = filterValue === 'all' || card.dataset.category === filterValue;
+      card.classList.toggle('d-none', !visible);
+    });
+    AOS.refresh(); // card positions changed, so recalculate the scroll animations
   }
 
-  async function populateWorks(dataToFetch) {
-    try {
-      const { json, template } = await loadWorkSource();
-      const map = json.template.map;
-      const data = json.data;
-      const container = document.getElementById('work-container');
-      container.innerHTML = '';
-
-      let works = [];
-      if (dataToFetch === "") {
-        Object.values(data).forEach(category => {
-          works.push(...category);
-        });
-      } else {
-        works = data[dataToFetch];
-      }
-
-      let cardsHTML = '';
-      works.forEach((item, index) => {
-        const tempElement = document.createElement('div');
-        tempElement.innerHTML = template;
-        if (index % 2 === 1) {
-          tempElement.querySelector('div.work-item').setAttribute('data-aos-delay', '300');
-        }
-        tempElement.querySelector(map.title).textContent = item.title;
-        tempElement.querySelector(map['cover-photo']).src = item['cover-photo'];
-        tempElement.querySelector(map['cover-photo']).alt = item['cover-photo-alt'];
-        tempElement.querySelector(map.body).textContent = item.body;
-        tempElement.querySelector(map['read-more-link']).href = item['read-more-link'];
-        tempElement.querySelector(map.roles).textContent = item.roles;
-
-        cardsHTML += tempElement.innerHTML;
-      });
-      container.innerHTML = cardsHTML;
-    } catch (error) {
-      console.error('Error fetching work data:', error);
+  // Use the dropdown item's own text, so labels like "Backend DevOps" keep their capitals.
+  function setFilterLabel(filterValue) {
+    const item = document.querySelector(`#work-filter-controls a[data-filter="${filterValue}"]`);
+    if (item) {
+      document.getElementById('filter-btn').textContent = item.textContent.replace(/\s+/g, ' ').trim();
     }
   }
-
-  populateWorks("data-management");
 
   document.querySelectorAll('a[data-filter]').forEach(filterLink => {
     filterLink.addEventListener('click', (event) => {
       event.preventDefault();
       const filterValue = event.target.getAttribute('data-filter');
-      populateWorks(filterValue === "all" ? "" : filterValue);
-      const filterString = filterValue.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-      document.getElementById('filter-btn').textContent = filterString;
+      showWorks(filterValue);
+      setFilterLabel(filterValue);
     });
   });
 
@@ -142,9 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const filterValue = event.target.getAttribute('data-filter');
       const modalInstance = bootstrap.Modal.getInstance(detailsModal);
       modalInstance.hide();
-      populateWorks(filterValue === "all" ? "" : filterValue);
-      const filterString = filterValue.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-      document.getElementById('filter-btn').textContent = filterString;
+      showWorks(filterValue);
+      setFilterLabel(filterValue);
       document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
     }
   });

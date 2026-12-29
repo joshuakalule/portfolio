@@ -1,13 +1,6 @@
 {
   "template": {
-    "path": "./content/html/work-card.html",
-    "map": {
-      "title": ".card-custom-content h4",
-      "cover-photo": ".card-custom-image img",
-      "body": ".card-custom-content .body-content",
-      "read-more-link": ".card-custom-content .read-more-link",
-      "roles": ".card-custom-content .role .roles"
-    }
+    "path": "./content/html/work-card.html"
   },
   "data": {
     "data-management": [

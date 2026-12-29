@@ -1,19 +1,20 @@
-<div class="col-md-6 work-item" data-aos="fade-up">
+<!-- Card template used by scripts/build_work.py. {{name}} placeholders are filled from content/json/work.json. -->
+<div class="col-md-6 work-item{{hidden_class}}" data-category="{{category}}" data-aos="fade-up"{{aos_delay}}>
   <div class="card-custom rounded-3 bg-base shadow-effect">
     <div class="card-custom-image rounded-3">
-      <img class="rounded-3" src="" alt="alt goes here" loading="lazy" />
+      <img class="rounded-3" src="{{cover_photo}}" alt="{{cover_photo_alt}}" loading="lazy" />
     </div>
     <div class="card-custom-content p-4">
-      <h4>Title goes here</h4>
+      <h4>{{title}}</h4>
       <p class="body">
-        <span class="body-content">Body goes here</span>
+        <span class="body-content">{{body}}</span>
         <span>
-          <a target="_blank" href="" class="link-custom read-more-link">Read More</a>
+          <a target="_blank" href="{{read_more_link}}" class="link-custom read-more-link">Read More</a>
         </span>
       </p>
       <p class="role">
         <span class="role-head">Roles:</span>
-        <span class="roles">Roles go here</span>
+        <span class="roles">{{roles}}</span>
       </p>
     </div>
   </div>
