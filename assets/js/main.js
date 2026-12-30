@@ -11,6 +11,15 @@ document.addEventListener('DOMContentLoaded', () => {
     anchorPlacement: 'top-bottom',
   });
 
+  // AOS records where each animated element sits when it starts. Web fonts and
+  // images finish loading after that and push content down (most on phones),
+  // so sections near the bottom never reached their recorded trigger point and
+  // stayed invisible. Recalculate once they have loaded.
+  window.addEventListener('load', () => AOS.refresh());
+  if (document.fonts) {
+    document.fonts.ready.then(() => AOS.refresh());
+  }
+
   // On phones the menu is a dropdown: close it once a link is tapped,
   // otherwise it stays open and covers the section it scrolled to.
   const navMenu = document.getElementById('navbarNav');
